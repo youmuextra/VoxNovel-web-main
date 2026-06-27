@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Login — VoxNovel{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-lg-4">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <h3 class="text-center mb-4">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </h3>
+
+                    <div id="loginAlert" class="alert alert-danger d-none"></div>
+
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" name="username"
+                                   required autocomplete="username" placeholder="Enter your username">
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password"
+                                   required autocomplete="current-password" placeholder="Enter your password">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 mb-3">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </button>
+                    </form>
+
+                    <p class="text-center mb-0">
+                        Don't have an account? <a href="/register">Register here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const alertEl = document.getElementById('loginAlert');
+    alertEl.classList.add('d-none');
+
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+
+    try {
+        const resp = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username, password})
+        });
+
+        if (resp.ok) {
+            window.location.href = '/dashboard';
+        } else {
+            const data = await resp.json();
+            alertEl.textContent = data.detail || 'Login failed';
+            alertEl.classList.remove('d-none');
+        }
+    } catch (err) {
+        alertEl.textContent = 'Network error. Please try again.';
+        alertEl.classList.remove('d-none');
+    }
+});
+</script>
+{% endblock %}

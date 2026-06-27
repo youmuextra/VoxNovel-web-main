@@ -1,0 +1,46 @@
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ── Virtual Environment ──
+venv/
+.venv/
+env/
+
+# ── Environment ──
+.env
+
+# ── Database ──
+*.db
+*.db-journal
+*.db-wal
+
+# ── Generated Media ──
+webapp/media/projects/
+webapp/media/.temp/
+
+# ── Output ──
+output/
+temp/
+*.wav
+
+# ── Models (large files) ──
+models/
+
+# ── IDE ──
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ── OS ──
+.DS_Store
+Thumbs.db
+
+# ── Jupyter ──
+.ipynb_checkpoints/

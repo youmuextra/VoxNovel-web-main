@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install *)",
+      "Bash(python main.py --demo --debug)",
+      "Bash(python -c ' *)",
+      "Bash(python -c \"from text_analyzer import RuleBasedAnalyzer; a = RuleBasedAnalyzer\\(\\); print\\('Methods:', [m for m in dir\\(a\\) if not m.startswith\\('_'\\)]\\)\")",
+      "Bash(python main.py --demo --save-meta)",
+      "WebSearch",
+      "Bash(python main.py --demo --backend mock)",
+      "Bash(rm -rf output)",
+      "Bash(python main.py --demo)",
+      "Bash(python main.py --help)"
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+/* VoxNovel Web — Custom Styles */
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: #fff;
+    padding: 80px 0;
+}
+
+.hero-section .lead {
+    color: #ccc;
+}
+
+/* Feature Cards */
+.feature-card {
+    border: none;
+    border-radius: 12px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Step Numbers */
+.step-number {
+    width: 50px;
+    height: 50px;
+    line-height: 50px;
+    border-radius: 50%;
+    background: #0d6efd;
+    color: #fff;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: 0 auto;
+}
+
+/* Status Badges */
+.badge {
+    font-weight: 500;
+}
+
+/* Emotion Badges */
+.emotion-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.emotion-neutral { background: #e9ecef; color: #495057; }
+.emotion-happy { background: #fff3cd; color: #856404; }
+.emotion-sad { background: #cce5ff; color: #004085; }
+.emotion-angry { background: #f8d7da; color: #721c24; }
+.emotion-fearful { background: #e2e3f1; color: #383d94; }
+.emotion-surprised { background: #d4edda; color: #155724; }
+.emotion-calm { background: #d1ecf1; color: #0c5460; }
+
+/* Segment Row Hover */
+.segment-row-clickable:hover {
+    background-color: #e7f1ff !important;
+}
+
+/* Audio Player */
+audio {
+    border-radius: 8px;
+}
+
+/* Toast Container */
+.toast-container {
+    z-index: 1090;
+}
+
+/* Table sticky header */
+.sticky-top {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+/* Progress Bar */
+.progress {
+    background-color: #e9ecef;
+    border-radius: 10px;
+}
+
+/* Navbar */
+.navbar-brand {
+    font-size: 1.3rem;
+}
+
+/* Card shadows */
+.card {
+    border: none;
+}
+
+.card-header {
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 40px 0;
+    }
+
+    .hero-section h1 {
+        font-size: 2rem;
+    }
+
+    .btn-group-sm {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .table-responsive {
+        font-size: 0.85rem;
+    }
+}

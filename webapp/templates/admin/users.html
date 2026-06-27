@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Manage Users — Admin — VoxNovel{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">
+        <i class="bi bi-people"></i> User Management
+    </h2>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            {% if users %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>{{ u.id }}</td>
+                            <td class="fw-medium">{{ u.username }}</td>
+                            <td>{{ u.email }}</td>
+                            <td>
+                                {% if u.is_admin %}
+                                <span class="badge bg-warning text-dark">Admin</span>
+                                {% else %}
+                                <span class="badge bg-secondary">User</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if u.is_banned %}
+                                <span class="badge bg-danger">Banned</span>
+                                {% else %}
+                                <span class="badge bg-success">Active</span>
+                                {% endif %}
+                            </td>
+                            <td><small>{{ u.created_at.strftime('%Y-%m-%d') }}</small></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    {% if u.is_banned %}
+                                    <button class="btn btn-outline-success" onclick="unbanUser({{ u.id }}, '{{ u.username }}')"
+                                            title="Unban">
+                                        <i class="bi bi-unlock"></i> Unban
+                                    </button>
+                                    {% else %}
+                                    <button class="btn btn-outline-warning" onclick="banUser({{ u.id }}, '{{ u.username }}')"
+                                            title="Ban">
+                                        <i class="bi bi-lock"></i> Ban
+                                    </button>
+                                    {% endif %}
+                                    <button class="btn btn-outline-danger" onclick="deleteUser({{ u.id }}, '{{ u.username }}')"
+                                            title="Delete">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <p>No users found.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function banUser(id, username) {
+    if (!confirm('Ban user "' + username + '"? They will not be able to log in.')) return;
+    try {
+        const resp = await fetch('/api/admin/users/' + id + '/ban', {method: 'PUT'});
+        if (resp.ok) {
+            showToast('User "' + username + '" has been banned.', 'success');
+            setTimeout(() => window.location.reload(), 500);
+        } else {
+            const data = await resp.json();
+            showToast(data.detail || 'Failed to ban user', 'danger');
+        }
+    } catch (err) {
+        showToast('Network error', 'danger');
+    }
+}
+
+async function unbanUser(id, username) {
+    if (!confirm('Unban user "' + username + '"?')) return;
+    try {
+        const resp = await fetch('/api/admin/users/' + id + '/unban', {method: 'PUT'});
+        if (resp.ok) {
+            showToast('User "' + username + '" has been unbanned.', 'success');
+            setTimeout(() => window.location.reload(), 500);
+        } else {
+            const data = await resp.json();
+            showToast(data.detail || 'Failed to unban user', 'danger');
+        }
+    } catch (err) {
+        showToast('Network error', 'danger');
+    }
+}
+
+async function deleteUser(id, username) {
+    if (!confirm('Delete user "' + username + '"? This will also delete ALL their projects. This cannot be undone!')) return;
+    try {
+        const resp = await fetch('/api/admin/users/' + id, {method: 'DELETE'});
+        if (resp.ok) {
+            showToast('User "' + username + '" deleted.', 'success');
+            setTimeout(() => window.location.reload(), 500);
+        } else {
+            const data = await resp.json();
+            showToast(data.detail || 'Failed to delete user', 'danger');
+        }
+    } catch (err) {
+        showToast('Network error', 'danger');
+    }
+}
+</script>
+{% endblock %}

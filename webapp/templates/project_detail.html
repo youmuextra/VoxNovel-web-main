@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }} — VoxNovel{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a href="/dashboard" class="btn btn-sm btn-outline-secondary mb-2">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+            <h2>{{ project.title }}</h2>
+            <div class="mt-2">
+                {% if project.status == 'pending' %}
+                <span class="badge bg-warning text-dark fs-6">Pending</span>
+                {% elif project.status == 'analyzing' %}
+                <span class="badge bg-info fs-6">Analyzing Text...</span>
+                {% elif project.status == 'synthesizing' %}
+                <span class="badge bg-primary fs-6">Synthesizing Voices...</span>
+                <div class="progress mt-2" style="width: 300px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated"
+                         style="width: {{ "%.0f"|format(project.progress_pct) }}%">
+                        {{ project.progress_current }}/{{ project.progress_total }}
+                    </div>
+                </div>
+                {% elif project.status == 'completed' %}
+                <span class="badge bg-success fs-6">Completed</span>
+                <span class="text-muted ms-2">
+                    {{ project.segment_count }} segments ·
+                    {% if project.total_duration_ms %}
+                    {{ "%.1f"|format(project.total_duration_ms / 1000) }}s
+                    {% endif %}
+                </span>
+                {% elif project.status == 'failed' %}
+                <span class="badge bg-danger fs-6">Failed</span>
+                {% if project.error_message %}
+                <span class="text-danger ms-2">{{ project.error_message[:200] }}</span>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        <div>
+            {% if project.status == 'completed' %}
+            <a href="/api/projects/{{ project.id }}/audio" class="btn btn-success" download>
+                <i class="bi bi-download"></i> Download WAV
+            </a>
+            <button class="btn btn-outline-primary ms-2" onclick="reprocessProject()">
+                <i class="bi bi-arrow-repeat"></i> Reprocess
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Audio Player -->
+    {% if project.status == 'completed' %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-play-circle"></i> Audio Player</h5>
+            <audio controls class="w-100" id="audioPlayer">
+                <source src="/api/projects/{{ project.id }}/audio" type="audio/wav">
+                Your browser does not support the audio element.
+            </audio>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Voice Mapping -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-mic"></i> Character Voice Mapping</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3" id="voiceMappingContainer">
+                {% if voice_mapping %}
+                {% for char, profile in voice_mapping.items() %}
+                <div class="col-md-4 col-lg-3">
+                    <label class="form-label fw-medium">{{ char }}</label>
+                    <select class="form-select form-select-sm voice-select" data-character="{{ char }}">
+                        {% for vp in voice_profiles %}
+                        <option value="{{ vp }}" {% if vp == profile %}selected{% endif %}>{{ vp }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted mb-0">Voice mapping will be generated during analysis.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Segments Table -->
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-list-ol"></i> Segments</h5>
+            <span class="badge bg-secondary">{{ segments|length }} total</span>
+        </div>
+        <div class="card-body p-0">
+            {% if segments %}
+            <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light sticky-top">
+                        <tr>
+                            <th>#</th>
+                            <th>Type</th>
+                            <th>Character</th>
+                            <th>Emotion</th>
+                            <th>Text</th>
+                            <th>Voice</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for seg in segments %}
+                        <tr class="{% if seg.success %}segment-row-clickable{% else %}table-danger{% endif %}"
+                            style="cursor: pointer;"
+                            onclick="{% if seg.success %}playSegment({{ seg.id }}){% endif %}"
+                            data-segment-id="{{ seg.id }}">
+                            <td>{{ seg.segment_index + 1 }}</td>
+                            <td>
+                                {% if seg.segment_type == 'dialogue' %}
+                                <span class="badge bg-primary">Dialogue</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Narration</span>
+                                {% endif %}
+                            </td>
+                            <td class="fw-medium">{{ seg.character }}</td>
+                            <td>
+                                <span class="emotion-badge emotion-{{ seg.emotion }}">{{ seg.emotion }}</span>
+                            </td>
+                            <td class="text-truncate" style="max-width: 250px;" title="{{ seg.text }}">
+                                {{ seg.text[:60] }}{% if seg.text|length > 60 %}...{% endif %}
+                            </td>
+                            <td><small>{{ seg.voice_profile or '-' }}</small></td>
+                            <td>
+                                {% if seg.duration_ms %}
+                                <small>{{ "%.1f"|format(seg.duration_ms / 1000) }}s</small>
+                                {% else %}
+                                <small>-</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if seg.success %}
+                                <span class="badge bg-success"><i class="bi bi-check"></i></span>
+                                {% else %}
+                                <span class="badge bg-danger" title="{{ seg.error_message or 'Failed' }}">
+                                    <i class="bi bi-x"></i> Failed
+                                </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-hourglass-split display-1"></i>
+                <p class="mt-3">Segments will appear here once processing begins.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Hidden segment audio element -->
+<audio id="segmentPlayer" class="d-none"></audio>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const projectId = {{ project.id }};
+const projectStatus = "{{ project.status }}";
+
+// Play a single segment
+function playSegment(segmentId) {
+    const player = document.getElementById('segmentPlayer');
+    player.src = '/api/projects/' + projectId + '/segment/' + segmentId + '/audio';
+    player.play().catch(e => console.error('Play error:', e));
+}
+
+// Reprocess project
+async function reprocessProject() {
+    if (!confirm('This will re-run voice synthesis. Continue?')) return;
+    try {
+        const resp = await fetch('/api/projects/' + projectId + '/reprocess', {method: 'POST'});
+        if (resp.ok) {
+            showToast('Reprocessing queued. The page will refresh shortly.', 'success');
+            setTimeout(() => window.location.reload(), 2000);
+        } else {
+            showToast('Failed to reprocess', 'danger');
+        }
+    } catch (err) {
+        showToast('Network error', 'danger');
+    }
+}
+
+// Auto-refresh for in-progress projects
+if (projectStatus === 'pending' || projectStatus === 'analyzing' || projectStatus === 'synthesizing') {
+    setTimeout(() => window.location.reload(), 3000);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Profile Settings — VoxNovel{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">
+        <i class="bi bi-person-gear"></i> Profile Settings
+    </h2>
+
+    <div class="row g-4">
+        <!-- Change Username -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-person"></i> Change Username</h5>
+                </div>
+                <div class="card-body">
+                    <div id="usernameAlert" class="alert alert-danger d-none"></div>
+                    <div id="usernameSuccess" class="alert alert-success d-none"></div>
+                    <form id="usernameForm">
+                        <div class="mb-3">
+                            <label class="form-label">Current Username</label>
+                            <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newUsername" class="form-label">New Username</label>
+                            <input type="text" class="form-control" id="newUsername"
+                                   required minlength="3" maxlength="50" placeholder="Enter new username">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Update Username
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Change Email -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-envelope"></i> Change Email</h5>
+                </div>
+                <div class="card-body">
+                    <div id="emailAlert" class="alert alert-danger d-none"></div>
+                    <div id="emailSuccess" class="alert alert-success d-none"></div>
+                    <form id="emailForm">
+                        <div class="mb-3">
+                            <label class="form-label">Current Email</label>
+                            <input type="email" class="form-control" value="{{ user.email }}" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newEmail" class="form-label">New Email</label>
+                            <input type="email" class="form-control" id="newEmail"
+                                   required placeholder="Enter new email">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Update Email
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Change Password -->
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-lock"></i> Change Password</h5>
+                </div>
+                <div class="card-body">
+                    <div id="passwordAlert" class="alert alert-danger d-none"></div>
+                    <div id="passwordSuccess" class="alert alert-success d-none"></div>
+                    <form id="passwordForm">
+                        <div class="mb-3">
+                            <label for="currentPassword" class="form-label">Current Password</label>
+                            <input type="password" class="form-control" id="currentPassword"
+                                   required placeholder="Enter current password">
+                        </div>
+                        <div class="mb-3">
+                            <label for="newPassword" class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="newPassword"
+                                   required minlength="8" placeholder="At least 8 characters">
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control" id="confirmPassword"
+                                   required minlength="8" placeholder="Repeat new password">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Update Password
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Change Username
+document.getElementById('usernameForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const alertEl = document.getElementById('usernameAlert');
+    const successEl = document.getElementById('usernameSuccess');
+    alertEl.classList.add('d-none');
+    successEl.classList.add('d-none');
+
+    const username = document.getElementById('newUsername').value;
+    try {
+        const resp = await fetch('/api/auth/username', {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username})
+        });
+        if (resp.ok) {
+            successEl.textContent = 'Username updated successfully! Refreshing...';
+            successEl.classList.remove('d-none');
+            setTimeout(() => window.location.reload(), 1500);
+        } else {
+            const data = await resp.json();
+            alertEl.textContent = data.detail || 'Failed to update username';
+            alertEl.classList.remove('d-none');
+        }
+    } catch (err) {
+        alertEl.textContent = 'Network error';
+        alertEl.classList.remove('d-none');
+    }
+});
+
+// Change Email
+document.getElementById('emailForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const alertEl = document.getElementById('emailAlert');
+    const successEl = document.getElementById('emailSuccess');
+    alertEl.classList.add('d-none');
+    successEl.classList.add('d-none');
+
+    const email = document.getElementById('newEmail').value;
+    try {
+        const resp = await fetch('/api/auth/email', {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({email})
+        });
+        if (resp.ok) {
+            successEl.textContent = 'Email updated successfully! Refreshing...';
+            successEl.classList.remove('d-none');
+            setTimeout(() => window.location.reload(), 1500);
+        } else {
+            const data = await resp.json();
+            alertEl.textContent = data.detail || 'Failed to update email';
+            alertEl.classList.remove('d-none');
+        }
+    } catch (err) {
+        alertEl.textContent = 'Network error';
+        alertEl.classList.remove('d-none');
+    }
+});
+
+// Change Password
+document.getElementById('passwordForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const alertEl = document.getElementById('passwordAlert');
+    const successEl = document.getElementById('passwordSuccess');
+    alertEl.classList.add('d-none');
+    successEl.classList.add('d-none');
+
+    const current_password = document.getElementById('currentPassword').value;
+    const new_password = document.getElementById('newPassword').value;
+    const confirm = document.getElementById('confirmPassword').value;
+
+    if (new_password !== confirm) {
+        alertEl.textContent = 'New passwords do not match.';
+        alertEl.classList.remove('d-none');
+        return;
+    }
+
+    try {
+        const resp = await fetch('/api/auth/password', {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({current_password, new_password})
+        });
+        if (resp.ok) {
+            successEl.textContent = 'Password updated successfully!';
+            successEl.classList.remove('d-none');
+            document.getElementById('passwordForm').reset();
+        } else {
+            const data = await resp.json();
+            alertEl.textContent = data.detail || 'Failed to update password';
+            alertEl.classList.remove('d-none');
+        }
+    } catch (err) {
+        alertEl.textContent = 'Network error';
+        alertEl.classList.remove('d-none');
+    }
+});
+</script>
+{% endblock %}
